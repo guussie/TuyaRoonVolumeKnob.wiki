@@ -27,7 +27,13 @@ Step 3: Configure Zigbee2MQTT
 
     nano /opt/zigbee2mqtt/data/configuration.yaml
 
-You can find a basic yaml file on the code page. You have to update according to your needs. 
+You can find a basic yaml file on the code page. You have to update according to your needs.
+
+You will need to find the path to your controller. You can find is with this command:
+
+    ls /dev/tty*
+
+In my case, the path was /dev/ttyUSB0, but your controller might have a different path.
 
 Step 4: Create a Systemd Service
 
@@ -82,4 +88,16 @@ Paste the code from the file on the code page.
 Make the file executable:
 
     chmod +x ~/tuya_volume_control.py
+
+You will need to run the Python script in a virtual environment, and install some dependencies:
+
+    python3 -m venv ~/venv
+    source ~/venv/bin/activate
+
+Install dependencies:
+
+    pip install paho-mqtt
+    pip install requests
+    pip install roonapi
+    pip install flask
 
