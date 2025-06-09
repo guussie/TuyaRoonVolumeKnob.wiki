@@ -68,7 +68,13 @@ Check the logs to confirm Zigbee2MQTT is running:
     journalctl -u zigbee2mqtt.service -f
 
 Put your Tuya Smart Knob in pairing mode (usually by holding a button).
-The device should appear in the logs when paired.
+The device should appear in the logs when paired, but also in the zigbee2mqtt web interface.
+
+You can access the web interface as follows:
+
+    mytuyaknob.local:8080 # replace mytuyaknob.local with the actual name or the IP address of your Raspberry Pi
+
+<img width="1468" alt="image" src="https://github.com/user-attachments/assets/6e5c6375-e962-4218-a7db-a5b9a7604892" />
 
 ## Step 6: Install MQTT Broker
 
