@@ -4,13 +4,13 @@ Setting up the Raspberry Pi and the Tuya Smart Knob to control the volume of a R
 
 # Installing zigbee2mqtt
 
-Step 1: Install Dependencies
+## Step 1: Install Dependencies
 
     sudo apt update
     sudo apt upgrade -y
     sudo apt install -y git make g++ gcc nodejs npm
 
-Step 2: Install Zigbee2MQTT
+## Step 2: Install Zigbee2MQTT
 
     # Create directory and set permissions
     sudo mkdir /opt/zigbee2mqtt
@@ -23,7 +23,7 @@ Step 2: Install Zigbee2MQTT
     cd /opt/zigbee2mqtt
     npm install
 
-Step 3: Configure Zigbee2MQTT
+## Step 3: Configure Zigbee2MQTT
 
     nano /opt/zigbee2mqtt/data/configuration.yaml
 
@@ -35,7 +35,7 @@ You will need to find the path to your controller. You can find is with this com
 
 In my case, the path was /dev/ttyUSB0, but your controller might have a different path.
 
-Step 4: Create a Systemd Service
+## Step 4: Create a Systemd Service
 
     sudo nano /etc/systemd/system/zigbee2mqtt.service
 
@@ -61,7 +61,7 @@ Enable and start the service:
     sudo systemctl enable zigbee2mqtt.service
     sudo systemctl start zigbee2mqtt.service
 
-Step 5: Pair the Tuya Smart Knob
+## Step 5: Pair the Tuya Smart Knob
 
 Check the logs to confirm Zigbee2MQTT is running:
 
@@ -70,24 +70,24 @@ Check the logs to confirm Zigbee2MQTT is running:
 Put your Tuya Smart Knob in pairing mode (usually by holding a button).
 The device should appear in the logs when paired.
 
-Step 6: Install MQTT Broker
+## Step 6: Install MQTT Broker
 
     sudo apt install -y mosquitto mosquitto-clients
     sudo systemctl enable mosquitto
     sudo systemctl start mosquitto
 
-Step 7: create a Python script to handle the volume control
+## Step 7: create a Python script to handle the volume control
 
     mkdir ~/tuya-volume-control
     cd ~/tuya-volume-control
 
-    sudo nano tuya_volume_control.py
+    sudo nano tuya_roon_robust.py
 
-Paste the code from the file on the code page.
+Paste the code from the tuya_roon_robust.py file on the code page.
 
 Make the file executable:
 
-    chmod +x ~/tuya_volume_control.py
+    chmod +x ~/tuya_roon_robust.py
 
 You will need to run the Python script in a virtual environment, and install some dependencies:
 
@@ -100,4 +100,65 @@ Install dependencies:
     pip install requests
     pip install roonapi
     pip install flask
+
+Run the Python script to check for any errors:
+
+    python tuya_roon_robust.py
+
+When the application is running, head over to your Roon app and enable the Extension under Setting-Extensions.
+
+Now open a web browser and open the web interface for the Roon Extension:
+
+    mytuyaknob.local:8081 # replace mytuyknob.local with the actual name or the IP address of your Raspberry Pi
+
+Select the correct Roon Zone.
+
+Now you should be able to control the selected Roon Zone with the Tuya knob.
+
+## Step 8: Run the Roon Extension automatically at startup
+
+    cd /etc/systemd/system
+    sudo nano tuya-roon-controller.service
+
+Paste the code below (or copy from the Code page)
+
+    [Unit]
+    Description=Tuya-Roon Volume Controller
+    After=network.target
+    Wants=network.target
+    
+    [Service]
+    Type=simple
+    User=pi
+    Group=pi
+    WorkingDirectory=/home/pi/tuya-roon-volume
+    Environment=PATH=/home/pi/tuya-roon-volume/venv/bin:/usr/local/bin:/usr/bin:/bin
+    Environment=PYTHONPATH=/home/pi/tuya-roon-volume
+    Environment=PYTHONUNBUFFERED=1
+    ExecStartPre=/bin/sleep 15
+    ExecStart=/home/pi/tuya-roon-volume/venv/bin/python /home/pi/tuya-roon-volume/tuya_roon_robust.py
+    Restart=always
+    RestartSec=30
+    StartLimitInterval=600
+    StartLimitBurst=3
+    
+    # Logging
+    StandardOutput=journal
+    StandardError=journal
+    SyslogIdentifier=tuya-roon-controller
+    
+    [Install]
+    WantedBy=multi-user.target
+
+Save the file (Ctrl-X, Y, Enter).
+
+    sudo systemctl daemon-reload
+    sudo systemctl start tuya-roon-controller
+
+Make sure to activate the Extension in the Roon app and to choose the correct Roon Zone to control in the Extension web interface.
+
+In case of a problem, check whether the service is running correctly:
+
+    sudo systemctl status tuya-roon-controller
+
 
