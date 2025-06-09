@@ -76,6 +76,8 @@ The device should appear in the logs when paired.
     sudo systemctl enable mosquitto
     sudo systemctl start mosquitto
 
+# Create the Roon Extension
+
 ## Step 7: create a Python script to handle the volume control
 
     mkdir ~/tuya-volume-control
